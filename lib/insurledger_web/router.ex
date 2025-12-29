@@ -61,6 +61,22 @@ defmodule InsurLedgerWeb.Router do
     end
   end
 
+  # Broker Console (LiveView)
+  # Used by insurance brokers to manage agents, view commissions, and oversee policies
+  scope "/broker", InsurLedgerWeb.BrokerConsole do
+    pipe_through :browser
+
+    live_session :broker_console, layout: {InsurLedgerWeb.Layouts, :broker_console} do
+      live "/dashboard", DashboardLive, :index
+      live "/dashboard/:broker_id", DashboardLive, :show
+      live "/agents/:broker_id", AgentsLive, :index
+      live "/agents/:broker_id/:agent_id", AgentDetailLive, :show
+      live "/commissions/:broker_id", CommissionsLive, :index
+      live "/policies/:broker_id", PoliciesLive, :index
+      live "/settings/:broker_id", SettingsLive, :index
+    end
+  end
+
   # API endpoints with dev auth
   scope "/api", InsurLedgerWeb.Api do
     pipe_through [:api, InsurLedgerWeb.Plugs.DevAuth]

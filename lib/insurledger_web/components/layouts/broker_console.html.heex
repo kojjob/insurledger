@@ -1,0 +1,9 @@
+<%!--
+  Minimal broker console layout wrapper.
+  The full sidebar/navbar is rendered by BrokerLayout.console component
+  to support dynamic broker-specific data and active page highlighting.
+--%>
+<div class="min-h-screen bg-base-100">
+  {@inner_content}
+  <.flash_group flash={@flash} />
+</div>
