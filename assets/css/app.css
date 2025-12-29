@@ -1,0 +1,459 @@
+/* See the Tailwind configuration guide for advanced usage
+   https://tailwindcss.com/docs/configuration */
+
+@import "tailwindcss";
+@source "../css";
+@source "../js";
+@source "../../lib/insurledger_web";
+
+/* A Tailwind plugin that makes "hero-#{ICON}" classes available.
+   The heroicons installation itself is managed by your mix.exs */
+@plugin "../vendor/heroicons";
+
+/* daisyUI Tailwind Plugin. You can update this file by fetching the latest version with:
+   curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui.js
+   Make sure to look at the daisyUI changelog: https://daisyui.com/docs/changelog/ */
+@plugin "../vendor/daisyui" {
+  themes: false;
+}
+
+/* daisyUI theme plugin. You can update this file by fetching the latest version with:
+  curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js
+  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
+  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
+@plugin "../vendor/daisyui-theme" {
+  name: "light";
+  default: false;
+  prefersdark: false;
+  color-scheme: "light";
+  --color-base-100: #F8F9FC;
+  --color-base-200: #FFFFFF;
+  --color-base-300: #E8ECF4;
+  --color-base-content: #1E293B;
+  --color-primary: #7C3AED;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #EEF2FF;
+  --color-secondary-content: #1E293B;
+  --color-accent: #00D9A5;
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.5rem;
+
+  --insurledger-surface: #FFFFFF;
+  --insurledger-surface-border: rgba(15, 23, 42, 0.12);
+  --insurledger-text-main: #1E293B;
+  --insurledger-text-subtle: #475569;
+  --insurledger-shadow: 0 4px 24px -4px rgba(15, 23, 42, 0.12), 0 8px 16px -6px rgba(15, 23, 42, 0.08);
+}
+
+@plugin "../vendor/daisyui-theme" {
+  name: "dark";
+  default: true;
+  prefersdark: true;
+  color-scheme: "dark";
+  --color-base-100: #0C0D10;
+  --color-base-200: #12131A;
+  --color-base-300: #1A1B25;
+  --color-base-content: #F1F5F9;
+  --color-primary: #7C3AED;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #1E1F2E;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: #00D9A5;
+  --radius-selector: 1rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.5rem;
+
+  --insurledger-surface: #14151F;
+  --insurledger-surface-border: rgba(255, 255, 255, 0.05);
+  --insurledger-text-main: #FFFFFF;
+  --insurledger-text-subtle: rgba(255, 255, 255, 0.5);
+  --insurledger-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Add variants based on LiveView classes */
+@custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
+@custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
+@custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
+
+/* Use the data attribute for dark mode  */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/* Shika Custom Design System (Modern Fintech Integration) */
+:root {
+  --insurledger-primary: #7C3AED;
+  --insurledger-primary-light: #8B5CF6;
+  --insurledger-primary-glow: rgba(124, 58, 237, 0.3);
+  --insurledger-accent: #00D9A5;
+  --insurledger-accent-glow: rgba(0, 217, 165, 0.3);
+  --insurledger-momo-yellow: #FFCC00;
+  --insurledger-momo-blue: #004990;
+  --insurledger-dark-bg: #0C0D10;
+  --insurledger-card-bg: #14151F;
+  --font-inter: "Inter", sans-serif;
+  --font-mono: "Roboto Mono", monospace;
+  --spacing-unit: 8px;
+  /* Additional color tokens */
+  --insurledger-mint: #00D4A0;
+  --insurledger-mint-glow: rgba(0, 212, 160, 0.3);
+  --insurledger-coral: #FF6B5B;
+  --insurledger-coral-glow: rgba(255, 107, 91, 0.3);
+}
+
+@theme {
+  --color-insurledger-primary: var(--insurledger-primary);
+  --color-insurledger-primary-light: var(--insurledger-primary-light);
+  --color-insurledger-accent: var(--insurledger-accent);
+  --color-insurledger-momo-yellow: var(--insurledger-momo-yellow);
+  --color-insurledger-momo-blue: var(--insurledger-momo-blue);
+  --color-insurledger-dark-bg: var(--insurledger-dark-bg);
+  --color-insurledger-surface: var(--insurledger-surface);
+  --color-insurledger-border: var(--insurledger-surface-border);
+  --color-insurledger-text: var(--insurledger-text-main);
+  --color-insurledger-text-subtle: var(--insurledger-text-subtle);
+  --shadow-insurledger: var(--insurledger-shadow);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-mono);
+}
+
+/* Make LiveView wrapper divs transparent for layout */
+[data-phx-session], [data-phx-teleported-src] { display: contents }
+
+/* This file is for your main application CSS */
+body {
+  font-family: 'Inter', 'Satoshi', 'General Sans', sans-serif;
+  @apply antialiased text-base-content bg-base-100 transition-colors duration-700;
+}
+
+/* Custom Utilities */
+.text-insurledger-lime { color: var(--insurledger-lime); }
+.bg-insurledger-lime { background-color: var(--insurledger-lime); }
+
+.glass-card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background-color: color-mix(in oklch, var(--color-base-content), transparent 97%);
+  border: 1px solid color-mix(in oklch, var(--color-base-content), transparent 93%);
+  box-shadow: 0 10px 40px -10px rgb(0 0 0 / 0.05);
+}
+
+/* Micro-interactions */
+.hover-lift {
+  @apply transition-transform duration-300 ease-out;
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.tap-scale {
+  @apply transition-transform duration-200 active:scale-95;
+}
+
+/* Animations */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes draw-line {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes marquee-vertical {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+.animate-reveal {
+  opacity: 0;
+  animation: reveal-up 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-fade-in {
+  animation: fade-in 1s ease-out forwards;
+}
+
+.animate-marquee-vertical {
+  animation: marquee-vertical 10s linear infinite;
+}
+
+.animate-delay-100 { animation-delay: 100ms; }
+.animate-delay-200 { animation-delay: 200ms; }
+.animate-delay-300 { animation-delay: 300ms; }
+.animate-delay-500 { animation-delay: 500ms; }
+
+.bento-card {
+  @apply p-8 rounded-2xl transition-all duration-300;
+  background-color: var(--insurledger-surface);
+  border: 1px solid var(--insurledger-surface-border);
+
+  &:hover {
+    border-color: rgba(124, 58, 237, 0.2);
+    transform: translateY(-2px);
+  }
+}
+
+.pill-button {
+  @apply rounded-full px-8 py-4 font-semibold transition-all duration-300 flex items-center justify-center gap-2 active:scale-95;
+}
+
+/* Fintech Dashboard Design System */
+.fintech-card {
+  @apply p-6 rounded-2xl transition-all duration-300;
+  background: var(--insurledger-surface);
+  border: 1px solid var(--insurledger-surface-border);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--insurledger-shadow);
+
+  &:hover {
+    border-color: rgba(124, 58, 237, 0.3);
+  }
+}
+
+/* Dark mode gradient overlay for fintech-card */
+:where([data-theme=dark], [data-theme=dark] *) .fintech-card {
+  background: linear-gradient(135deg, rgba(20, 21, 31, 0.9) 0%, rgba(20, 21, 31, 0.7) 100%);
+}
+
+.fintech-stat-card {
+  @apply relative overflow-hidden rounded-2xl p-6;
+  background: var(--insurledger-surface);
+  border: 1px solid var(--insurledger-surface-border);
+  box-shadow: var(--insurledger-shadow);
+}
+
+/* Dark mode gradient for fintech-stat-card */
+:where([data-theme=dark], [data-theme=dark] *) .fintech-stat-card {
+  background: linear-gradient(135deg, #14151F 0%, #1A1B25 100%);
+}
+
+.fintech-gradient-purple {
+  background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+}
+
+.fintech-gradient-green {
+  background: linear-gradient(135deg, #00D9A5 0%, #059669 100%);
+}
+
+.fintech-gradient-momo {
+  background: linear-gradient(135deg, #FFCC00 0%, #FFA500 100%);
+}
+
+.fintech-glow-purple {
+  box-shadow: 0 0 40px rgba(124, 58, 237, 0.2);
+}
+
+.fintech-glow-green {
+  box-shadow: 0 0 40px rgba(0, 217, 165, 0.2);
+}
+
+/* Console Sidebar - Responsive */
+.console-sidebar {
+  @apply fixed left-0 top-0 bottom-0 z-50 flex flex-col transition-all duration-300 bg-base-200;
+  border-right: 1px solid var(--insurledger-surface-border);
+  padding: 1.5rem 0.5rem;
+
+  /* Mobile: Hidden off-screen by default */
+  width: 16rem;
+  transform: translateX(-100%);
+}
+
+/* Tablet: Icon-only sidebar */
+@media (min-width: 768px) {
+  .console-sidebar {
+    transform: translateX(0);
+    width: 5rem;
+    padding: 1.5rem 0.75rem;
+  }
+
+  .console-sidebar .sidebar-text {
+    @apply hidden;
+  }
+
+  .console-sidebar .nav-link-console {
+    @apply justify-center px-0 py-3;
+  }
+
+  .console-sidebar .nav-link-console.active {
+    border-left: none;
+    border-radius: 0.75rem;
+  }
+}
+
+/* Desktop: Full sidebar */
+@media (min-width: 1024px) {
+  .console-sidebar {
+    width: 16rem;
+    padding: 1.5rem 1rem;
+  }
+
+  .console-sidebar .sidebar-text {
+    @apply block;
+  }
+
+  .console-sidebar .nav-link-console {
+    @apply justify-start px-4 py-3;
+  }
+
+  .console-sidebar .nav-link-console.active {
+    border-left: 3px solid #7C3AED;
+    border-radius: 0.75rem;
+  }
+}
+
+/* Mobile: Sidebar open state */
+.console-sidebar.sidebar-open {
+  transform: translateX(0);
+}
+
+/* Dark mode specific sidebar gradient */
+:where([data-theme=dark], [data-theme=dark] *) .console-sidebar {
+  background: linear-gradient(180deg, #0C0D10 0%, #12131A 100%);
+}
+
+/* Console Main Content - Responsive */
+.console-main {
+  @apply flex-1 min-h-screen transition-all duration-300 bg-base-100;
+  padding: 1rem;
+  margin-left: 0;
+  width: 100%;
+}
+
+/* Tablet: Adjust for icon sidebar */
+@media (min-width: 768px) {
+  .console-main {
+    margin-left: 5rem;
+    width: calc(100% - 5rem);
+    padding: 1.5rem;
+  }
+}
+
+/* Desktop: Full sidebar spacing */
+@media (min-width: 1024px) {
+  .console-main {
+    margin-left: 16rem;
+    width: calc(100% - 16rem);
+    padding: 2rem 2.5rem;
+  }
+}
+
+.stat-card-premium {
+  @apply p-6 rounded-2xl transition-all duration-300 flex flex-col gap-4;
+  background: var(--insurledger-surface);
+  border: 1px solid var(--insurledger-surface-border);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--insurledger-shadow);
+
+  &:hover {
+    border-color: rgba(124, 58, 237, 0.3);
+  }
+}
+
+/* Dark mode gradient for stat-card-premium */
+:where([data-theme=dark], [data-theme=dark] *) .stat-card-premium {
+  background: linear-gradient(135deg, rgba(20, 21, 31, 0.9) 0%, rgba(20, 21, 31, 0.7) 100%);
+}
+
+.nav-link-console {
+  @apply flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition-all;
+  color: var(--insurledger-text-subtle);
+
+  &:hover {
+    color: var(--insurledger-text-main);
+    background: var(--insurledger-surface-border);
+  }
+}
+
+.nav-link-console.active {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.15) 0%, rgba(124, 58, 237, 0.05) 100%);
+  color: #7C3AED;
+  border-left: 3px solid #7C3AED;
+}
+
+/* Progress bars and charts */
+.progress-bar-animated {
+  @apply relative overflow-hidden rounded-full;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    animation: shimmer 2s infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Transaction table styles */
+.fintech-table {
+  @apply w-full;
+
+  thead th {
+    @apply text-xs font-medium uppercase tracking-wider text-base-content/40 pb-4 text-left;
+  }
+
+  tbody tr {
+    @apply border-t border-base-content/5 transition-colors;
+
+    &:hover {
+      background: rgba(124, 58, 237, 0.03);
+    }
+  }
+
+  tbody td {
+    @apply py-4;
+  }
+}
+
+/* Fintech Card - Cleaner modern variant */
+.fintech-card {
+  @apply p-6 rounded-3xl transition-all duration-300;
+  background-color: color-mix(in oklch, var(--color-base-100), var(--color-base-content) 3%);
+  border: 1px solid color-mix(in oklch, var(--color-base-content), transparent 92%);
+  box-shadow: 0 4px 24px -4px rgb(0 0 0 / 0.08);
+}
+
+/* Fintech Table Styling */
+.fintech-table {
+  @apply w-full;
+
+  th {
+    @apply text-left text-sm font-medium text-base-content/50 py-4 px-4;
+  }
+
+  td {
+    @apply py-4 px-4 text-base-content;
+  }
+
+  tbody tr {
+    @apply border-t border-base-content/5 transition-colors;
+
+    &:hover {
+      background-color: color-mix(in oklch, var(--color-base-content), transparent 97%);
+    }
+  }
+}
+
+/* Fade-in animation for page transitions */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out forwards;
+}

@@ -1,0 +1,9 @@
+<%!--
+  Minimal console layout wrapper.
+  The full sidebar/navbar is rendered by MerchantLayout.console component
+  to support dynamic merchant-specific data and active page highlighting.
+--%>
+<div class="min-h-screen bg-base-100">
+  {@inner_content}
+  <.flash_group flash={@flash} />
+</div>

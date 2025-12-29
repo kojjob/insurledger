@@ -1,0 +1,107 @@
+# ===========================================
+# SHIKA DOCKER COMPOSE CONFIGURATION
+# ===========================================
+# Usage:
+#   Development:  docker compose up -d
+#   Production:   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#   Logs:         docker compose logs -f app
+#   Shell:        docker compose exec app bin/shika remote
+
+services:
+  # ===========================================
+  # PostgreSQL Database
+  # ===========================================
+  db:
+    image: postgres:16-alpine
+    container_name: shika_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-shika_dev}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./priv/repo/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-shika_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - shika_network
+
+  # ===========================================
+  # Shika Phoenix Application
+  # ===========================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shika_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Database
+      DATABASE_URL: ecto://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db/${POSTGRES_DB:-shika_dev}
+      POOL_SIZE: ${POOL_SIZE:-10}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+
+      # Phoenix
+      PHX_SERVER: "true"
+      PHX_HOST: ${PHX_HOST:-localhost}
+      PORT: ${PORT:-4000}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?SECRET_KEY_BASE is required}
+
+      # Guardian JWT
+      GUARDIAN_SECRET_KEY: ${GUARDIAN_SECRET_KEY:?GUARDIAN_SECRET_KEY is required}
+
+      # QR Code signing
+      QR_SIGNING_SECRET: ${QR_SIGNING_SECRET:?QR_SIGNING_SECRET is required}
+      P2P_QR_SIGNING_SECRET: ${P2P_QR_SIGNING_SECRET:?P2P_QR_SIGNING_SECRET is required}
+
+      # Optional: Oban configuration
+      OBAN_DEFAULT_CONCURRENCY: ${OBAN_DEFAULT_CONCURRENCY:-10}
+      OBAN_WEBHOOK_CONCURRENCY: ${OBAN_WEBHOOK_CONCURRENCY:-5}
+
+      # Optional: Rate limiting
+      API_RATE_LIMIT_RPM: ${API_RATE_LIMIT_RPM:-60}
+      AUTH_RATE_LIMIT_RPM: ${AUTH_RATE_LIMIT_RPM:-10}
+
+      # Optional: Feature flags
+      FEATURE_P2P_ENABLED: ${FEATURE_P2P_ENABLED:-true}
+      FEATURE_WEBHOOKS_ENABLED: ${FEATURE_WEBHOOKS_ENABLED:-true}
+
+      # Optional: Logging
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+      # Optional: Sentry
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    ports:
+      - "${PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - shika_network
+
+# ===========================================
+# Volumes
+# ===========================================
+volumes:
+  postgres_data:
+    driver: local
+
+# ===========================================
+# Networks
+# ===========================================
+networks:
+  shika_network:
+    driver: bridge

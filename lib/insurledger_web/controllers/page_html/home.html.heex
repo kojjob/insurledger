@@ -1,0 +1,205 @@
+<Layouts.app full_width={true} flash={@flash}>
+  <%!-- Top Section: Visual Impact --%>
+  <section class="relative min-h-[90vh] flex flex-col items-center justify-center text-center px-6 overflow-hidden">
+    <%!-- Background Ambient Accents --%>
+    <div class="absolute top-[10%] left-[5%] w-64 h-64 bg-insurledger-lime/10 rounded-full blur-[100px] animate-pulse"></div>
+    <div class="absolute bottom-[20%] right-[5%] w-80 h-80 bg-base-content/5 rounded-full blur-[120px]"></div>
+
+    <div class="relative z-10 max-w-4xl mx-auto space-y-12 animate-reveal">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-base-content/5 border border-base-content/10 text-[10px] font-bold tracking-[0.2em] uppercase">
+        <span class="w-1.5 h-1.5 rounded-full bg-insurledger-lime animate-pulse"></span>
+        Ghana's Smart Payment Layer
+      </div>
+
+      <h1 class="text-6xl md:text-8xl font-black tracking-tight leading-[1] text-base-content">
+        Payments as simple <br/> as <span class="text-insurledger-lime italic">taking a photo.</span>
+      </h1>
+
+      <p class="text-xl md:text-2xl text-base-content/50 max-w-2xl mx-auto leading-relaxed font-medium">
+        Deploy InsurLedger's high-performance QR infrastructure. Secure, transparent, and instantly verified for Ghana's digital economy.
+      </p>
+
+      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+        <a href="#" aria-label="Get started with InsurLedger" class="pill-button bg-primary text-primary-content text-lg h-16 px-12 hover:shadow-2xl hover:shadow-primary/20">
+          Get Started Now
+          <.icon name="hero-arrow-right-mini" class="size-5" />
+        </a>
+        <a href="#features" aria-label="Explore InsurLedger features" class="pill-button border border-base-content/10 text-lg h-16 px-12 hover:bg-base-content/5 transition-all">
+          Explore Features
+        </a>
+      </div>
+    </div>
+
+    <%!-- Hero Visual: Dynamic Card Mockup --%>
+    <div class="relative mt-20 w-full max-w-5xl mx-auto animate-reveal animate-delay-200">
+      <div class="glass-card rounded-[3rem] p-4 md:p-8 border-base-content/10 bg-base-content/[0.02]">
+        <div class="aspect-[16/9] w-full rounded-[2rem] bg-base-content overflow-hidden relative shadow-2xl">
+          <%!-- Mock Terminal UI --%>
+          <div class="absolute inset-0 p-8 flex flex-col justify-between">
+            <div class="flex justify-between items-start">
+              <div class="space-y-1">
+                <p class="text-white/40 text-[10px] uppercase tracking-widest font-bold">Terminal Reference</p>
+                <p class="text-white font-mono text-lg">SHIKA-ACC-001</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="hidden sm:flex flex-col items-end">
+                   <p class="text-white/40 text-[10px] uppercase font-bold">Network Status</p>
+                   <p class="text-insurledger-lime text-[10px] font-bold tracking-widest">ACTIVE / 0.4ms</p>
+                </div>
+                <div class="w-12 h-12 bg-white/10 backdrop-blur-lg rounded-xl flex items-center justify-center">
+                  <div class="w-6 h-6 bg-insurledger-lime rounded-full animate-pulse"></div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-end gap-12">
+              <div class="space-y-4 text-left">
+                <h3 class="text-white/60 text-sm font-bold uppercase tracking-widest">Total Settled Today</h3>
+                <p class="text-white text-6xl md:text-8xl font-black tracking-tighter italic">GH₵ 12,450.00</p>
+              </div>
+              
+              <%!-- Mini Live Feed --%>
+              <div class="w-full md:w-64 h-32 bg-white/5 rounded-2xl overflow-hidden relative p-4 flex flex-col gap-2">
+                 <div class="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-black/40 to-transparent z-10"></div>
+                 <div class="animate-marquee-vertical space-y-2">
+                    <div :for={i <- 1..6} class="flex justify-between items-center text-[10px] font-mono text-white/60 border-b border-white/5 pb-1">
+                       <span>TRX_{3452 + i}</span>
+                       <span class="text-insurledger-lime">+GH₵ {Enum.random(10..500)}</span>
+                    </div>
+                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Section: Features Grid (Bento Style) --%>
+  <section id="features" class="py-32 px-6">
+    <div class="max-w-7xl mx-auto space-y-20">
+      <div class="space-y-6 text-center">
+        <h2 class="text-4xl md:text-6xl font-bold tracking-tight">The underlying logic <br/> for <span class="italic">instant scale.</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <%!-- Card 1: Main Feature --%>
+        <div class="bento-card md:col-span-8 flex flex-col justify-between bg-insurledger-lime/5 group">
+          <div class="space-y-6">
+            <div class="w-16 h-16 bg-insurledger-lime rounded-2xl flex items-center justify-center shadow-lg group-hover:rotate-6 transition-transform">
+              <.icon name="hero-cpu-chip" class="size-8 text-insurledger-forest" />
+            </div>
+            <div class="space-y-4">
+              <h3 class="text-4xl font-bold tracking-tight">Instant Settlement Infrastructure</h3>
+              <p class="text-base-content/50 text-xl leading-relaxed max-w-md font-medium">
+                Automated fund routing that clears and settles transactions in sub-second intervals across the entire grid.
+              </p>
+            </div>
+          </div>
+          <div class="mt-12">
+            <a href="#" aria-label="Learn more about instant settlement" class="inline-flex items-center gap-2 font-bold text-sm uppercase tracking-widest hover:gap-4 transition-all">
+              Learn more <.icon name="hero-arrow-right-mini" class="size-5" />
+            </a>
+          </div>
+        </div>
+
+        <%!-- Card 2: Security --%>
+        <div class="bento-card md:col-span-4 bg-primary text-primary-content flex flex-col justify-between">
+          <div class="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center">
+            <.icon name="hero-shield-check" class="size-7" />
+          </div>
+          <div class="space-y-4">
+             <h3 class="text-3xl font-bold tracking-tight">Encryption as Standard</h3>
+             <p class="text-primary-content/60 font-medium">Multilayer HMAC-SHA256 signing for all transmissions.</p>
+          </div>
+        </div>
+
+        <%!-- Card 3: Dashboard --%>
+        <div class="bento-card md:col-span-5 flex flex-col justify-between h-[400px]">
+           <div class="space-y-6">
+             <h3 class="text-3xl font-bold tracking-tight">Merchant Console v2</h3>
+             <p class="text-base-content/50 text-lg leading-relaxed font-medium">
+               High-frequency dashboard for real-time terminal management.
+             </p>
+           </div>
+           <div class="bg-base-content/5 rounded-2xl p-6 h-40 flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-t from-insurledger-lime/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+              <.icon name="hero-presentation-chart-line" class="size-20 opacity-10" />
+           </div>
+        </div>
+
+        <%!-- Card 4: Global Core --%>
+        <div class="bento-card md:col-span-7 bg-base-content text-base-100 flex items-center gap-10">
+          <div class="flex-1 space-y-6">
+             <h3 class="text-4xl font-bold tracking-tight italic">Zero Output Overhead</h3>
+             <p class="opacity-50 text-lg font-medium">No hidden maintenance costs or barrier-to-entry fees.</p>
+          </div>
+          <div class="hidden lg:block w-40 h-40 bg-insurledger-lime rounded-full blur-[40px] opacity-20 animate-pulse"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%!-- Section: The Process --%>
+  <section id="how-it-works" class="py-32 bg-base-content/[0.02]">
+    <div class="max-w-7xl mx-auto px-6">
+       <div class="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+         <div class="space-y-12">
+            <h2 class="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1]">The grid operates in <span class="text-insurledger-lime italic">sync.</span></h2>
+            <div class="space-y-12">
+              <div :for={{step, i} <- Enum.with_index([
+                %{t: "Protocol handshake", d: "Encoded QR data is captured and decrypted by the client using bank-grade security."},
+                %{t: "Biometric Authorization", d: "The transaction is signed and authorized via secure biometric or PIN protocol."},
+                %{t: "Atomic Settlement", d: "The distributed ledger updates in real-time, settling funds into the merchant wallet."}
+              ])} class="flex gap-8 group">
+          <div class="w-12 h-12 rounded-xl bg-insurledger-lime flex items-center justify-center font-black text-insurledger-forest flex-shrink-0 group-hover:scale-110 transition-transform shadow-lg shadow-insurledger-lime/20">
+            {i + 1}
+          </div>
+                <div class="space-y-2">
+                  <h4 class="text-2xl font-bold tracking-tight">{step.t}</h4>
+                  <p class="text-lg text-base-content/50 font-medium leading-relaxed">{step.d}</p>
+                </div>
+              </div>
+            </div>
+         </div>
+         
+         <div class="relative flex items-center justify-center">
+            <div class="w-full max-w-lg aspect-square glass-card rounded-full border-base-content/5 flex items-center justify-center relative">
+               <div class="w-2/3 h-2/3 rounded-full border border-dashed border-insurledger-lime opacity-20 animate-spin [animation-duration:20s]"></div>
+               <div class="absolute w-48 h-48 bg-primary rounded-3xl flex items-center justify-center shadow-2xl hover-lift">
+                  <.icon name="hero-bolt" class="size-20 text-primary-content" />
+               </div>
+               
+               <%!-- Orbiting Elements --%>
+               <div class="absolute top-10 right-10 w-16 h-16 glass-card rounded-2xl flex items-center justify-center animate-bounce animate-delay-200">
+                  <.icon name="hero-qr-code" class="size-8 text-insurledger-lime" />
+               </div>
+               <div class="absolute bottom-20 left-0 w-20 h-20 glass-card rounded-2xl flex items-center justify-center animate-bounce animate-delay-500">
+                  <.icon name="hero-currency-dollar" class="size-10 text-insurledger-lime" />
+               </div>
+            </div>
+         </div>
+       </div>
+    </div>
+  </section>
+
+  <%!-- Final CTA --%>
+  <section class="py-48 text-center px-6">
+    <div class="max-w-4xl mx-auto space-y-12 bg-base-content rounded-[4rem] py-24 px-12 text-base-100 overflow-hidden relative group">
+      <div class="absolute top-0 right-0 w-80 h-80 bg-insurledger-lime opacity-0 group-hover:opacity-10 blur-[100px] transition-opacity"></div>
+      
+      <h2 class="text-5xl md:text-8xl font-bold tracking-tighter leading-[1]">Ready to start <br/> <span class="text-insurledger-lime italic">transmitting?</span></h2>
+      <p class="text-xl md:text-2xl opacity-50 font-medium max-w-2xl mx-auto">
+        Join the high-frequency payment grid. Deploy InsurLedger in your ecosystem today and experience the speed of the future.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+        <a href="#" class="pill-button bg-insurledger-lime text-insurledger-forest text-lg h-16 px-12">
+          Create Account
+        </a>
+        <a href="#" class="pill-button border border-white/20 text-lg h-16 px-12 hover:bg-white/5 transition-all">
+          Contact Support
+        </a>
+      </div>
+    </div>
+  </section>
+</Layouts.app>

@@ -1,0 +1,75 @@
+# ===========================================
+# SHIKA DOCKER BUILD IGNORE
+# ===========================================
+# Files and directories to exclude from Docker build context
+# This speeds up builds and reduces image size
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Dependencies (will be fetched fresh during build)
+deps
+_build
+.elixir_ls
+.hex
+.mix
+
+# Node modules (if any)
+node_modules
+
+# Test files
+test
+spec
+coverage
+*.test.exs
+.coveralls.json
+
+# Development files
+.env
+.env.*
+!.env.example
+*.md
+!README.md
+docker-compose*.yml
+Dockerfile*
+
+# IDE and editor files
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+tmp
+log
+priv/static/uploads
+
+# Dialyzer
+priv/plts
+
+# Release artifacts (these are built inside the container)
+rel
+
+# Documentation
+doc
+docs
+
+# CI/CD
+.github
+.gitlab-ci.yml
+.circleci
+Makefile
+
+# Misc
+*.pem
+*.key
+*.crt
+*.bak

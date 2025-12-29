@@ -1,0 +1,69 @@
+# ===========================================
+# SHIKA PRODUCTION DOCKER COMPOSE OVERRIDE
+# ===========================================
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# This file overrides development settings for production deployment.
+# Ensure all required secrets are set in your environment or .env.prod file.
+
+services:
+  db:
+    # In production, you might use a managed database service
+    # This service is kept for self-hosted deployments
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required for production}
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+        reservations:
+          memory: 512M
+
+  app:
+    image: ${DOCKER_REGISTRY:-}shika:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - MIX_ENV=prod
+    environment:
+      # Production-specific settings
+      PHX_HOST: ${PHX_HOST:?PHX_HOST is required for production}
+      DATABASE_SSL: "true"
+      POOL_SIZE: ${POOL_SIZE:-20}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+
+      # Risk limits (production defaults)
+      MAX_TRANSACTION_AMOUNT: ${MAX_TRANSACTION_AMOUNT:-1000000}
+      MAX_DAILY_AMOUNT: ${MAX_DAILY_AMOUNT:-5000000}
+      MAX_DAILY_TRANSACTIONS: ${MAX_DAILY_TRANSACTIONS:-50}
+
+      # Monitoring
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      PROMETHEUS_ENABLED: ${PROMETHEUS_ENABLED:-true}
+    deploy:
+      mode: replicated
+      replicas: ${APP_REPLICAS:-2}
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 256M
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: start-first
+      rollback_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "5"
