@@ -30,6 +30,27 @@ defmodule InsurLedger.Insurance.Commissions do
   require Logger
 
   # ============================================================================
+  # Private Helpers
+  # ============================================================================
+
+  # Convert Date to DateTime for query comparisons with utc_datetime fields
+  defp date_to_datetime_start(nil), do: nil
+
+  defp date_to_datetime_start(%Date{} = date) do
+    DateTime.new!(date, ~T[00:00:00], "Etc/UTC")
+  end
+
+  defp date_to_datetime_start(%DateTime{} = datetime), do: datetime
+
+  defp date_to_datetime_end(nil), do: nil
+
+  defp date_to_datetime_end(%Date{} = date) do
+    DateTime.new!(date, ~T[23:59:59], "Etc/UTC")
+  end
+
+  defp date_to_datetime_end(%DateTime{} = datetime), do: datetime
+
+  # ============================================================================
   # Commission Creation
   # ============================================================================
 
@@ -327,8 +348,8 @@ defmodule InsurLedger.Insurance.Commissions do
   """
   def list_commissions_for_recipient(recipient_type, recipient_id, opts \\ []) do
     status = Keyword.get(opts, :status)
-    start_date = Keyword.get(opts, :start_date)
-    end_date = Keyword.get(opts, :end_date)
+    start_date = Keyword.get(opts, :start_date) |> date_to_datetime_start()
+    end_date = Keyword.get(opts, :end_date) |> date_to_datetime_end()
     limit = Keyword.get(opts, :limit, 100)
     offset = Keyword.get(opts, :offset, 0)
 
@@ -442,8 +463,8 @@ defmodule InsurLedger.Insurance.Commissions do
   }
   """
   def get_commission_totals(recipient_type, recipient_id, opts \\ []) do
-    start_date = Keyword.get(opts, :start_date)
-    end_date = Keyword.get(opts, :end_date)
+    start_date = Keyword.get(opts, :start_date) |> date_to_datetime_start()
+    end_date = Keyword.get(opts, :end_date) |> date_to_datetime_end()
     currency = Keyword.get(opts, :currency)
 
     query =
@@ -509,8 +530,8 @@ defmodule InsurLedger.Insurance.Commissions do
   List of maps with date and amount fields
   """
   def get_commission_trend(recipient_type, recipient_id, opts \\ []) do
-    start_date = Keyword.fetch!(opts, :start_date)
-    end_date = Keyword.fetch!(opts, :end_date)
+    start_date = Keyword.fetch!(opts, :start_date) |> date_to_datetime_start()
+    end_date = Keyword.fetch!(opts, :end_date) |> date_to_datetime_end()
     granularity = Keyword.get(opts, :granularity, :day)
 
     date_trunc = case granularity do
@@ -519,14 +540,16 @@ defmodule InsurLedger.Insurance.Commissions do
       :month -> "month"
     end
 
+    # Use positional GROUP BY to avoid PostgreSQL expression matching issues
+    # PostgreSQL allows GROUP BY 1 to reference the first SELECT column
     from(c in Commission,
       where: c.recipient_type == ^recipient_type,
       where: c.recipient_id == ^recipient_id,
       where: c.status in [:credited, :settled],
       where: c.inserted_at >= ^start_date,
       where: c.inserted_at <= ^end_date,
-      group_by: fragment("date_trunc(?, ?)", ^date_trunc, c.inserted_at),
-      order_by: [asc: fragment("date_trunc(?, ?)", ^date_trunc, c.inserted_at)],
+      group_by: fragment("1"),
+      order_by: fragment("1"),
       select: %{
         date: fragment("date_trunc(?, ?)", ^date_trunc, c.inserted_at),
         amount: sum(c.amount),

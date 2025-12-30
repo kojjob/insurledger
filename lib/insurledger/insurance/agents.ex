@@ -60,9 +60,47 @@ defmodule InsurLedger.Insurance.Agents do
     end)
   end
 
+  @doc """
+  Creates an independent agent (self-registration without broker).
+
+  Independent agents can register directly without a broker invitation.
+  They start in pending_kyc status and use a default currency (GHS).
+  A broker can be assigned later via assign_broker/2.
+
+  ## Parameters
+  - attrs: Map containing:
+    - :user_id (required) - The user account for this agent
+    - :first_name (required)
+    - :last_name (required)
+    - :phone (required) - Must be valid Ghana/Nigeria format
+    - :email (optional)
+    - :commission_rate (optional, default: 15.00%)
+
+  ## Returns
+  - {:ok, agent} on success with commission_account linked
+  - {:error, changeset} on validation failure
+  """
+  def create_independent_agent(attrs) do
+    Repo.transaction(fn ->
+      with {:ok, agent} <- create_independent_agent_record(attrs),
+           {:ok, commission_account} <- create_commission_account(agent),
+           {:ok, agent} <- link_commission_account(agent, commission_account) do
+        agent
+      else
+        {:error, changeset} -> Repo.rollback(changeset)
+      end
+    end)
+  end
+
   defp create_agent_record(attrs) do
     %Agent{}
     |> Agent.create_changeset(attrs)
+    |> Repo.insert()
+  end
+
+  defp create_independent_agent_record(attrs) do
+    %Agent{}
+    |> Agent.independent_registration_changeset(attrs)
     |> Repo.insert()
   end
 
@@ -70,14 +108,20 @@ defmodule InsurLedger.Insurance.Agents do
     # Generate unique account code for agent commission
     code = "AGENT-COMM-#{agent.agent_code}"
 
-    # Get broker to determine currency
-    broker = Repo.get!(Broker, agent.broker_id)
+    # Determine currency from broker, or default to GHS for independent agents
+    currency =
+      if agent.broker_id do
+        broker = Repo.get!(Broker, agent.broker_id)
+        broker.preferred_currency
+      else
+        "GHS"
+      end
 
     Ledger.create_account(%{
       code: code,
       name: "Commission - #{Agent.full_name(agent)}",
       account_type: :liability,
-      currency: broker.preferred_currency
+      currency: currency
     })
   end
 

@@ -93,14 +93,15 @@ config :insurledger, Oban,
 # ===========================================
 # GUARDIAN - JWT Authentication
 # ===========================================
-config :insurledger, InsurLedger.Accounts.Guardian,
+# Agent Mobile API Guardian (for insurance agents)
+config :insurledger, InsurLedger.Guardian,
   issuer: "insurledger",
-  # Secret key loaded from runtime.exs
-  secret_key: {InsurLedger.Accounts.Guardian, :fetch_secret_key, []},
+  # Secret key - will be overridden in runtime.exs for production
+  secret_key: "dev-guardian-secret-do-not-use-in-production-min-32-chars",
   # Token settings
   token_ttl: %{
     "access" => {1, :hour},
-    "refresh" => {7, :days}
+    "refresh" => {30, :days}
   },
   allowed_algos: ["HS256"]
 
