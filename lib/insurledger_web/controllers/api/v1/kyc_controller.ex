@@ -18,11 +18,14 @@ defmodule InsurLedgerWeb.Api.V1.KYCController do
   use InsurLedgerWeb, :controller
 
   alias InsurLedger.Insurance.Agents
+  alias InsurLedger.Adapters.SmileIdentity
   alias InsurLedger.Repo
+
+  require Logger
 
   action_fallback InsurLedgerWeb.Api.FallbackController
 
-  @valid_id_types ["national_id", "passport", "drivers_license", "voter_id"]
+  @valid_id_types ["national_id", "passport", "drivers_license", "voter_id", "nin", "bvn"]
 
   @doc """
   Initiates KYC verification for the current agent.
@@ -66,8 +69,8 @@ defmodule InsurLedgerWeb.Api.V1.KYCController do
          kyc_reference <- generate_kyc_reference(),
          kyc_attrs <- build_kyc_attrs(id_type, id_number, kyc_reference, params),
          {:ok, updated_agent} <- Agents.submit_kyc(agent, kyc_attrs) do
-      # In a full implementation, we would also call Smile Identity API here
-      # For now, we just track the submission
+      # Submit to Smile Identity for verification (async - webhook will update status)
+      submit_to_smile_identity(updated_agent, id_type, id_number, kyc_reference, params)
 
       conn
       |> put_status(:ok)
@@ -179,4 +182,78 @@ defmodule InsurLedgerWeb.Api.V1.KYCController do
       })
     end
   end
+
+  # Submits KYC verification to Smile Identity asynchronously.
+  # This is a fire-and-forget operation - the webhook will update the agent's status.
+  # We log failures but don't fail the user request since their local status is already updated.
+  defp submit_to_smile_identity(agent, id_type, id_number, kyc_reference, params) do
+    # Determine country from broker or default to Ghana
+    country = get_country_code(agent)
+
+    # Build the ID info map for Smile Identity
+    id_info = %{
+      id_type: id_type,
+      id_number: id_number,
+      country: country,
+      first_name: agent.first_name,
+      last_name: agent.last_name
+    }
+
+    # Add optional fields if available
+    id_info =
+      id_info
+      |> maybe_add_field(:dob, params["date_of_birth"])
+      |> maybe_add_field(:phone_number, agent.phone)
+      |> maybe_add_field(:email, agent.email)
+
+    # Determine if we should use enhanced KYC (with biometrics) or basic KYC
+    selfie_ref = params["selfie_reference"]
+
+    result =
+      if selfie_ref do
+        # Enhanced KYC with selfie/biometrics (Job Type 5)
+        images = [%{image_type_id: 0, image: selfie_ref}]
+        SmileIdentity.submit_enhanced_kyc(agent.id, kyc_reference, id_info, images)
+      else
+        # Basic KYC with ID only (Job Type 1)
+        SmileIdentity.submit_basic_kyc(agent.id, kyc_reference, id_info)
+      end
+
+    case result do
+      {:ok, response} ->
+        Logger.info(
+          "KYC submission successful for agent #{agent.id}: " <>
+            "job_id=#{response[:smile_job_id]}, reference=#{kyc_reference}"
+        )
+
+        :ok
+
+      {:error, reason} ->
+        # Log the error but don't fail - webhook will handle retries or manual review
+        Logger.error(
+          "KYC submission failed for agent #{agent.id}: #{inspect(reason)}. " <>
+            "Reference: #{kyc_reference}. Manual follow-up may be required."
+        )
+
+        # Optionally: Enqueue a retry job
+        # KYCRetryWorker.enqueue(agent.id, kyc_reference, id_info)
+
+        :error
+    end
+  end
+
+  # Determines the country code based on the agent's broker or defaults to Ghana
+  defp get_country_code(agent) do
+    cond do
+      # Check broker's preferred currency to determine country
+      agent.broker && agent.broker.preferred_currency == "NGN" -> "NG"
+      agent.broker && agent.broker.preferred_currency == "GHS" -> "GH"
+      # Check ID type for Nigerian-specific types
+      true -> "GH"  # Default to Ghana
+    end
+  end
+
+  defp maybe_add_field(map, _key, nil), do: map
+  defp maybe_add_field(map, _key, ""), do: map
+  defp maybe_add_field(map, key, value), do: Map.put(map, key, value)
 end

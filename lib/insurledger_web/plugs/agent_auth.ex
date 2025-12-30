@@ -101,7 +101,7 @@ defmodule InsurLedgerWeb.Plugs.AgentAuth do
       {:error, :agent_not_found} ->
         auth_error(conn, :no_resource_found, "Agent account not found")
 
-      {:error, reason} when optional ->
+      {:error, _reason} when optional ->
         assign_no_agent(conn)
 
       {:error, reason} when is_binary(reason) ->

@@ -181,7 +181,7 @@ defmodule InsurLedgerWeb.BrokerConsole.DashboardLive do
 
   defp broker_selector_view(assigns) do
     ~H"""
-    <BrokerLayout.console broker={nil} broker_id={nil} active_page={:dashboard}>
+    <BrokerLayout.console active_page={:dashboard}>
       <:page_title>Select Broker</:page_title>
       <:subtitle>Choose a brokerage to view its dashboard</:subtitle>
 

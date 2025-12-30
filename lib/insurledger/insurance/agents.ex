@@ -164,6 +164,23 @@ defmodule InsurLedger.Insurance.Agents do
   end
 
   @doc """
+  Gets an agent by KYC reference.
+
+  Used by the Smile Identity webhook to find the agent
+  for a completed KYC verification.
+
+  ## Parameters
+  - kyc_reference: The Smile Identity job ID / KYC reference
+
+  ## Returns
+  - Agent struct if found
+  - nil if not found
+  """
+  def get_agent_by_kyc_reference(kyc_reference) do
+    Repo.get_by(Agent, kyc_reference: kyc_reference)
+  end
+
+  @doc """
   Gets an agent for a specific user.
 
   ## Returns
@@ -353,6 +370,27 @@ defmodule InsurLedger.Insurance.Agents do
   def update_agent_profile(%Agent{} = agent, attrs) do
     agent
     |> Agent.profile_changeset(attrs)
+    |> Repo.update()
+  end
+
+  @doc """
+  Updates an agent with arbitrary attributes.
+
+  This is a low-level function for updating agent fields directly.
+  Prefer specific update functions (update_agent_profile, update_commission_rate)
+  when available for proper validation.
+
+  ## Parameters
+  - agent: The agent to update
+  - attrs: Map of attributes to update
+
+  ## Returns
+  - {:ok, agent} on success
+  - {:error, changeset} on failure
+  """
+  def update_agent(%Agent{} = agent, attrs) when is_map(attrs) do
+    agent
+    |> Ecto.Changeset.change(attrs)
     |> Repo.update()
   end
 
