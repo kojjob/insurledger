@@ -78,7 +78,7 @@ defmodule InsurLedger.Insurance.Agent do
   end
 
   @doc """
-  Changeset for creating a new agent from an invitation.
+  Changeset for creating a new agent from an invitation (requires broker_id).
   """
   def create_changeset(agent, attrs) do
     agent
@@ -98,6 +98,33 @@ defmodule InsurLedger.Insurance.Agent do
     |> generate_agent_code()
     |> foreign_key_constraint(:user_id)
     |> foreign_key_constraint(:broker_id)
+    |> unique_constraint(:agent_code)
+    |> unique_constraint(:user_id, message: "already has an agent profile")
+    |> unique_constraint(:email)
+  end
+
+  @doc """
+  Changeset for creating an independent agent (self-registration without broker).
+
+  Independent agents can register directly and be assigned to a broker later.
+  They start in pending_kyc status and have a default commission rate.
+  """
+  def independent_registration_changeset(agent, attrs) do
+    agent
+    |> cast(attrs, [
+      :user_id,
+      :first_name,
+      :last_name,
+      :phone,
+      :email,
+      :commission_rate
+    ])
+    |> validate_required([:user_id, :first_name, :last_name, :phone])
+    |> validate_phone(:phone)
+    |> validate_email()
+    |> validate_commission_rate()
+    |> generate_agent_code()
+    |> foreign_key_constraint(:user_id)
     |> unique_constraint(:agent_code)
     |> unique_constraint(:user_id, message: "already has an agent profile")
     |> unique_constraint(:email)

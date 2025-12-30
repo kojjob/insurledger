@@ -14,6 +14,13 @@ defmodule InsurLedgerWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Agent Mobile API pipeline with JWT authentication
+  # Used by the Flutter mobile app for authenticated agent operations
+  pipeline :agent_api do
+    plug :accepts, ["json"]
+    plug InsurLedgerWeb.Plugs.AgentAuth
+  end
+
   # Health check endpoints (no authentication required)
   # Used by load balancers, Kubernetes probes, and monitoring systems
   scope "/health", InsurLedgerWeb do
@@ -113,6 +120,60 @@ defmodule InsurLedgerWeb.Router do
       get "/balance", BalanceController, :show
       get "/balance/history", BalanceController, :history
     end
+  end
+
+  # =============================================================================
+  # Agent Mobile API (v1)
+  # Used by the Flutter mobile app for insurance agents
+  # =============================================================================
+
+  # Public Agent API routes (no authentication required)
+  # Used for registration, login, and invitation acceptance
+  scope "/api/v1/agent/auth", InsurLedgerWeb.Api.V1 do
+    pipe_through :api
+
+    # Agent registration (self-signup with broker code)
+    post "/register", AuthController, :register
+
+    # Agent login with email/phone and password
+    post "/login", AuthController, :login
+
+    # Accept invitation from broker
+    post "/accept-invite", AuthController, :accept_invitation
+
+    # Refresh access token using refresh token
+    post "/refresh", AuthController, :refresh_token
+  end
+
+  # Protected Agent API routes (JWT authentication required)
+  # All endpoints require valid Bearer token in Authorization header
+  scope "/api/v1/agent", InsurLedgerWeb.Api.V1 do
+    pipe_through :agent_api
+
+    # Logout (requires authentication)
+    post "/auth/logout", AuthController, :logout
+
+    # Agent profile management
+    get "/profile", ProfileController, :show
+    patch "/profile", ProfileController, :update
+    get "/profile/stats", ProfileController, :stats
+
+    # Dashboard with summary stats
+    get "/dashboard", DashboardController, :index
+
+    # Policy management (CRUD)
+    resources "/policies", PolicyController, only: [:index, :show, :create, :update]
+    post "/policies/:id/payment", PolicyController, :initiate_payment
+
+    # Commission tracking
+    get "/commissions", CommissionController, :index
+    get "/commissions/summary", CommissionController, :summary
+    get "/commissions/trend", CommissionController, :trend
+    get "/commissions/:id", CommissionController, :show
+
+    # KYC verification
+    post "/kyc/initiate", KYCController, :initiate
+    get "/kyc/status", KYCController, :status
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
