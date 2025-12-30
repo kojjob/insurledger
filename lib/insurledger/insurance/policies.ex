@@ -24,7 +24,6 @@ defmodule InsurLedger.Insurance.Policies do
   alias InsurLedger.Insurance.Policy
   alias InsurLedger.Insurance.Agent
   alias InsurLedger.Insurance.Insurer
-  alias InsurLedger.Insurance.Broker
 
   require Logger
 
@@ -103,7 +102,8 @@ defmodule InsurLedger.Insurance.Policies do
     case Insurer.get_commission_rates(insurer, policy_type_str) do
       {:ok, insurer_rates} ->
         # Agent gets their configured commission rate (capped by insurer's agent rate)
-        agent_rate = min(agent.commission_rate, Decimal.new(insurer_rates.agent))
+        insurer_agent_rate = Decimal.new(insurer_rates.agent)
+        agent_rate = Decimal.min(agent.commission_rate, insurer_agent_rate)
 
         # Broker gets the insurer's broker rate
         broker_rate = Decimal.new(insurer_rates.broker)

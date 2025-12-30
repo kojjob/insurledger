@@ -85,6 +85,22 @@ defmodule InsurLedgerWeb.BrokerConsole.AgentsLive do
     end
   end
 
+  @impl true
+  def handle_info({:new_agent, _agent}, socket) do
+    send(self(), {:load_data, socket.assigns.broker_id})
+    {:noreply, socket}
+  end
+
+  @impl true
+  def handle_info({:agent_updated, _agent}, socket) do
+    send(self(), {:load_data, socket.assigns.broker_id})
+    {:noreply, socket}
+  end
+
+  # ============================================================================
+  # Private Helpers - Data Loading
+  # ============================================================================
+
   defp load_agents_and_invitations(socket, broker) do
     broker_id = broker.id
     status_filter = socket.assigns.status_filter
@@ -121,22 +137,6 @@ defmodule InsurLedgerWeb.BrokerConsole.AgentsLive do
       |> assign(:invitation_stats, invitation_stats)
       |> assign(:loading, false)
 
-    {:noreply, socket}
-  end
-
-  # ============================================================================
-  # Event Handlers - Real-time Updates
-  # ============================================================================
-
-  @impl true
-  def handle_info({:new_agent, _agent}, socket) do
-    send(self(), {:load_data, socket.assigns.broker_id})
-    {:noreply, socket}
-  end
-
-  @impl true
-  def handle_info({:agent_updated, _agent}, socket) do
-    send(self(), {:load_data, socket.assigns.broker_id})
     {:noreply, socket}
   end
 

@@ -39,6 +39,10 @@ defmodule InsurLedgerWeb.Router do
     # Paystack payment webhooks
     # Signature verified in controller using x-paystack-signature header
     post "/paystack", PaystackController, :handle
+
+    # Smile Identity KYC webhooks
+    # Signature verified in controller using x-smile-signature header
+    post "/smile-identity", SmileIdentityController, :handle
   end
 
   scope "/", InsurLedgerWeb do

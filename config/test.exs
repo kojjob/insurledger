@@ -62,3 +62,13 @@ config :insurledger, :paystack,
   secret_key: "test_secret_key",
   public_key: "test_public_key",
   base_url: "https://api.paystack.co"
+
+# ===========================================
+# SMILE IDENTITY - Test Configuration
+# ===========================================
+# Use fixed test credentials for KYC verification testing
+config :insurledger, :smile_identity,
+  partner_id: "test_partner_id",
+  api_key: "test_api_key",
+  callback_url: "http://localhost:4002/webhooks/smile-identity",
+  environment: "sandbox"

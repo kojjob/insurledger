@@ -150,7 +150,7 @@ defmodule InsurLedgerWeb.BrokerConsole.AgentDetailLive do
           {:error, changeset} ->
             {:noreply,
              socket
-             |> assign(:rate_form, to_form(Ecto.Changeset.change(%{}, %{commission_rate: rate_str})))
+             |> assign(:rate_form, to_form(%{"commission_rate" => rate_str}))
              |> put_flash(:error, "Failed to update rate: #{inspect(changeset.errors)}")}
         end
 
@@ -921,7 +921,7 @@ defmodule InsurLedgerWeb.BrokerConsole.AgentDetailLive do
     status |> to_string() |> String.capitalize()
   end
 
-  defp get_currency(%{} = agent) do
+  defp get_currency(%{} = _agent) do
     # In a real app, you'd get this from the broker's preferred currency
     # For now, default to GHS
     "GHS"
